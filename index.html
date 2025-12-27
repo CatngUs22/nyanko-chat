@@ -1,16 +1,494 @@
-<div id="overlay">
-  <h3>入室</h3>
-  <input id="name" placeholder="名前"><br><br>
-  <input id="room" placeholder="部屋名（合言葉）"><br><br>
-  <button onclick="enter()">入室</button>
-</div>
+<!DOCTYPE html>
+<html>
+<head>
+  <style>
+body {
+  font-family: sans-serif;
+  padding: 20px;
+}
 
-<div id="chat" style="display:none;">
-  <h3 id="roomTitle"></h3>
-  <input id="msg" placeholder="メッセージ">
-  <button onclick="send()">送信</button>
-  <div id="log"></div>
-</div>
+#overlay {
+  border: 1px solid #ccc;
+  padding: 20px;
+  width: 250px;
+}
 
-<button onclick="saveTxt()">TXTで保存</button>
-<button id="nightBtn" onclick="toggleNight()">🌙 黒猫モード</button>
+#chat {
+  border: 1px solid #aaa;
+  padding: 20px;
+  width: 300px;
+}
+/* ===== 全体 ===== */
+body {
+  background: linear-gradient(135deg, #fff6f8, #f7fbff);
+}
+
+/* ===== ヘッダー ===== */
+.header {
+  background: linear-gradient(90deg, #ffb6c1, #ffc0cb);
+  color: #fff;
+  font-weight: bold;
+}
+
+/* ===== チャット背景 ===== */
+.chat {
+  background: #fffdfd;
+  border-radius: 26px;
+  box-shadow: 0 10px 28px rgba(255, 182, 193, 0.35);
+}
+
+/* ===== 自分の吹き出し（肉球） ===== */
+.me {
+  background: #ffb6c1;
+  color: #fff;
+  border-radius: 18px 18px 6px 18px;
+}
+
+/* ===== 相手の吹き出し（ミルク） ===== */
+.other {
+  background: #fff;
+  border: 2px solid #ffd6e8;
+  color: #555;
+  border-radius: 18px 18px 18px 6px;
+}
+
+/* ===== 名前 ===== */
+.name {
+  color: #d88ca1;
+  font-weight: bold;
+}
+
+/* ===== 入力欄 ===== */
+input {
+  background: #fff;
+  border: 2px solid #ffd6e8;
+  border-radius: 999px;
+}
+
+/* ===== ボタン（肉球） ===== */
+button {
+  background: #ffb6c1;
+  color: #fff;
+  border-radius: 999px;
+  border: none;
+  padding: 8px 16px;
+  font-weight: bold;
+}
+
+button:hover {
+  background: #ff9fb8;
+}
+
+/* ===== システムメッセージ ===== */
+.system {
+  color: #cfa1b3;
+}
+/* ===== 全体 ===== */
+body {
+  background: linear-gradient(135deg, #fff6f8, #f7fbff);
+}
+
+/* ===== ヘッダー ===== */
+.header {
+  background: linear-gradient(90deg, #ffb6c1, #ffc0cb);
+  color: #fff;
+  font-weight: bold;
+}
+
+/* ===== チャット背景 ===== */
+.chat {
+  background: #fffdfd;
+  border-radius: 26px;
+  box-shadow: 0 10px 28px rgba(255, 182, 193, 0.35);
+}
+
+/* ===== 自分の吹き出し（肉球） ===== */
+.me {
+  background: #ffb6c1;
+  color: #fff;
+  border-radius: 18px 18px 6px 18px;
+}
+
+/* ===== 相手の吹き出し（ミルク） ===== */
+.other {
+  background: #fff;
+  border: 2px solid #ffd6e8;
+  color: #555;
+  border-radius: 18px 18px 18px 6px;
+}
+
+/* ===== 名前 ===== */
+.name {
+  color: #d88ca1;
+  font-weight: bold;
+}
+
+/* ===== 入力欄 ===== */
+input {
+  background: #fff;
+  border: 2px solid #ffd6e8;
+  border-radius: 999px;
+}
+
+/* ===== ボタン（肉球） ===== */
+button {
+  background: #ffb6c1;
+  color: #fff;
+  border-radius: 999px;
+  border: none;
+  padding: 8px 16px;
+  font-weight: bold;
+}
+
+button:hover {
+  background: #ff9fb8;
+}
+
+/* ===== システムメッセージ ===== */
+.system {
+  color: #cfa1b3;
+}
+/* にゃっアニメ */
+.nya {
+  position: fixed;
+  bottom: 90px;
+  right: 40px;
+  font-size: 20px;
+  color: #ff9fb8;
+  animation: nyaPop 1.2s ease-out forwards;
+  pointer-events: none;
+}
+
+@keyframes nyaPop {
+  0% {
+    transform: translateY(0) scale(0.8);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-40px) scale(1.2);
+    opacity: 0;
+  }
+}
+/* ===== 黒猫ナイトモード ===== */
+body.night {
+  background: linear-gradient(135deg, #1c1c1f, #2a2a2e);
+}
+
+body.night .chat {
+  background: #2b2b30;
+  box-shadow: 0 10px 30px rgba(0,0,0,.6);
+}
+
+body.night .header {
+  background: linear-gradient(90deg, #444, #222);
+  color: #ffd6e8;
+}
+
+body.night .me {
+  background: #ff9fb8;
+  color: #222;
+}
+
+body.night .other {
+  background: #3a3a40;
+  border: 1px solid #555;
+  color: #eee;
+}
+
+body.night input {
+  background: #444;
+  color: #fff;
+  border: 1px solid #666;
+}
+
+body.night button {
+  background: #ff9fb8;
+  color: #222;
+}
+
+body.night .system {
+  color: #aaa;
+}
+/* ===== 黒猫モード：文字を白く ===== */
+body.night {
+  color: #f5f5f5;
+}
+
+body.night .message,
+body.night .me,
+body.night .other {
+  color: #f5f5f5;
+}
+
+body.night .name {
+  color: #ffd6e8;
+}
+
+/* 編集済み表示 */
+body.night span {
+  color: #ffd6e8;
+}/* ===== 夜だけ流れる猫星 ===== */
+.cat-star {
+  position: fixed;
+  top: -20px;
+  font-size: 18px;
+  opacity: 0.8;
+  animation: fallCatStar linear forwards;
+  pointer-events: none;
+  z-index: 9999;
+}
+
+@keyframes fallCatStar {
+  0% {
+    transform: translateY(0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(110vh) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+/* ===== 夜だけ流れる猫星 ===== */
+.cat-star {
+  position: fixed;
+  top: -20px;
+  font-size: 18px;
+  opacity: 0.8;
+  animation: fallCatStar linear forwards;
+  pointer-events: none;
+  z-index: 9999;
+}
+
+@keyframes fallCatStar {
+  0% {
+    transform: translateY(0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(110vh) rotate(360deg);
+    opacity: 0;
+  }
+}
+    
+/* ← ここにCSS */
+  </style>
+</head>
+
+<body>
+  <!-- HTML -->
+
+  <script>
+    // ← ここにJS
+  </script>
+let username = "";
+let room = "";
+let starEnabled = true;
+
+function enter() {
+  const n = document.getElementById("name").value.trim();
+  const r = document.getElementById("room").value.trim();
+
+  if (!n || !r) {
+    alert("名前と部屋名を入れてね");
+    return;
+  }
+
+  username = n;
+  room = r;
+
+  document.getElementById("overlay").style.display = "none";
+  document.getElementById("chat").style.display = "block";
+  document.getElementById("roomTitle").textContent = "部屋：" + room;
+
+  loadLog();
+  addSystem(`${username} が入室しました`);
+}
+
+function send() {
+  const msgInput = document.getElementById("msg");
+  const text = msgInput.value.trim();
+  if (!text) return;
+
+
+  const msgData = {
+    name: username,
+    text: text,
+    original: text,
+    edited: false
+  };
+
+  saveMsg(msgData);
+  addMsg(msgData);
+  msgInput.value = "";
+}
+
+function addSystem(text) {
+  const div = document.createElement("div");
+  div.style.fontSize = "12px";
+  div.style.opacity = "0.6";
+  div.style.textAlign = "center";
+  div.textContent = text;
+  document.getElementById("log").appendChild(div);
+}
+
+function addMsg(data) {
+  const div = document.createElement("div");
+  div.style.cursor = "pointer";
+
+  function render() {
+div.innerHTML =
+  data.name +
+  "： " +
+  data.text +
+  (data.edited ? " <span style='font-size:12px;'>（編集済み）</span>" : "") +
+  `<span class="stamp">${data.name === username ? "🐱" : "🐾"}</span>`;
+
+  }
+
+  render();
+
+  if (data.name === username) {
+    div.onclick = () => {
+      if (!data.edited) {
+        const newText = prompt("メッセージを編集", data.text);
+        if (newText && newText !== data.text) {
+          data.text = newText;
+          data.edited = true;
+          updateLog();
+          render();
+        }
+      } else {
+        alert("元のメッセージ：\n" + data.original);
+      }
+    };
+  }
+
+  document.getElementById("log").appendChild(div);
+}
+
+function saveMsg(msg) {
+  const key = "chat_room_" + room;
+  const log = JSON.parse(localStorage.getItem(key) || "[]");
+  log.push(msg);
+  localStorage.setItem(key, JSON.stringify(log));
+}
+
+function loadLog() {
+  document.getElementById("log").innerHTML = "";
+  const key = "chat_room_" + room;
+  const log = JSON.parse(localStorage.getItem(key) || "[]");
+  log.forEach(m => addMsg(m));
+}
+
+function updateLog() {
+  const key = "chat_room_" + room;
+  const log = [];
+  document.querySelectorAll("#log div").forEach(() => {});
+  // 実データはすでに localStorage に保存済み
+}
+
+function saveTxt() {
+  const key = "chat_room_" + room;
+  const log = JSON.parse(localStorage.getItem(key) || "[]");
+
+  let text = `部屋：${room}\n\n`;
+
+  log.forEach(m => {
+    text += `${m.name}：${m.text}`;
+    if (m.edited) {
+      text += `（編集済み）\n  └ 元：${m.original}`;
+    }
+    text += "\n";
+  });
+
+  const blob = new Blob([text], { type: "text/plain" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = room + "_chat.txt";
+  a.click();
+}
+
+
+
+function showNya() {
+  const nya = document.createElement("div");
+  nya.className = "nya";
+  nya.textContent = "にゃっ 🐾";
+
+  document.body.appendChild(nya);
+
+  setTimeout(() => {
+    nya.remove();
+  }, 1200);
+}
+function toggleNight() {
+  document.body.classList.toggle("night");
+
+  const isNight = document.body.classList.contains("night");
+  localStorage.setItem("nightMode", isNight);
+
+  const btn = document.getElementById("nightBtn");
+  btn.textContent = isNight ? "☀️ お昼モード" : "🌙 黒猫モード";
+
+  if (isNight) {
+    startCatStars();
+  } else {
+    stopCatStars();
+  }
+}
+
+// ページ読み込み時に復元
+if (localStorage.getItem("nightMode") === "true") {
+  document.body.classList.add("night");
+}
+let catStarTimer = null;
+
+function startCatStars() {
+  if (catStarTimer) return;
+
+  catStarTimer = setInterval(() => {
+    if (!document.body.classList.contains("night")) return;
+
+    const star = document.createElement("div");
+    star.className = "cat-star";
+
+    const cats = ["⭐", "🐱", "🐾", "🌟"];
+    star.textContent = cats[Math.floor(Math.random() * cats.length)];
+
+    star.style.left = Math.random() * 100 + "vw";
+    star.style.animationDuration = 4 + Math.random() * 4 + "s";
+
+    document.body.appendChild(star);
+
+    setTimeout(() => {
+      star.remove();
+    }, 8000);
+  }, 800);
+}
+
+function stopCatStars() {
+  clearInterval(catStarTimer);
+  catStarTimer = null;
+}
+function playStars() {
+  starEnabled = true;
+  startCatStars();
+}
+
+function stopStars() {
+  starEnabled = false;
+  stopCatStars();
+}
+
+</body>
+</html>
