@@ -1,0 +1,16 @@
+<div id="overlay">
+  <h3>入室</h3>
+  <input id="name" placeholder="名前"><br><br>
+  <input id="room" placeholder="部屋名（合言葉）"><br><br>
+  <button onclick="enter()">入室</button>
+</div>
+
+<div id="chat" style="display:none;">
+  <h3 id="roomTitle"></h3>
+  <input id="msg" placeholder="メッセージ">
+  <button onclick="send()">送信</button>
+  <div id="log"></div>
+</div>
+
+<button onclick="saveTxt()">TXTで保存</button>
+<button id="nightBtn" onclick="toggleNight()">🌙 黒猫モード</button>
